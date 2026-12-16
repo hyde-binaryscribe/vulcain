@@ -6,6 +6,7 @@ use App\Models\ApiToken;
 use App\Models\KanbanBoard;
 use App\Models\KanbanColumn;
 use App\Models\WebhookEndpoint;
+use App\Support\Integrations;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -42,8 +43,9 @@ class SettingsController extends Controller
                     'id' => $c->id,
                     'label' => ($c->board?->name ? $c->board->name.' — ' : '').$c->name,
                 ]),
-            // Lien Itineris (transport sanitaire seulement) : jetons, jamais leur valeur.
-            'itineris' => ApiTokenController::available($this->tenant) ? [
+            // Jetons de l'API v1 (liens Itineris / intra-Chatel, transport sanitaire seulement,
+            // intégration active) : jamais leur valeur.
+            'itineris' => Integrations::api() && ApiTokenController::available($this->tenant) ? [
                 'tokens' => ApiToken::query()->with('creator:id,name')->latest()->get()
                     ->map(fn (ApiToken $t) => [
                         'id' => $t->id,
@@ -58,7 +60,7 @@ class SettingsController extends Controller
                 'api_url' => url('/api/v1'),
             ] : null,
             // Lien intra-Chatel : notifications sortantes, jamais le secret (sauf juste après création).
-            'webhooks' => ApiTokenController::available($this->tenant) ? [
+            'webhooks' => Integrations::intraChatel() && ApiTokenController::available($this->tenant) ? [
                 'endpoints' => WebhookEndpoint::query()->latest()->get()
                     ->map(fn (WebhookEndpoint $e) => [
                         'id' => $e->id,

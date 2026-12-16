@@ -1,9 +1,16 @@
-# Vulcain
+# Vulkain
 
-Application web d'**inventaire pour sapeurs-pompiers**, en **modèle SaaS multi-locataire
-(multi-tenant) distribuable**. Une seule installation héberge plusieurs organisations
-clientes (centres de secours / SDIS) avec des données strictement cloisonnées, tout en
-restant déployable en **mono-tenant self-host** via Docker.
+Application web de **gestion de parc pour les sapeurs-pompiers, le transport sanitaire et
+la sécurité civile** (véhicules, matériel, pharmacie, oxygène, protocoles de vérification,
+prises de service, événements), en **modèle SaaS multi-locataire (multi-tenant)
+distribuable**. Une seule installation héberge plusieurs organisations clientes avec des
+données strictement cloisonnées, tout en restant déployable en **mono-tenant self-host**
+via Docker.
+
+> Le dépôt garde le nom technique `vulcain` ; le produit s'appelle **Vulkain**.
+> Vulkain est vendu comme **application autonome** : les liens avec d'autres logiciels
+> (Itineris, intra-Chatel, télématique Traccar) sont **éteints par défaut** — voir
+> « Intégrations externes » plus bas.
 
 > Stack : PHP 8.3 · Laravel 13 · Inertia + Vue 3 · Tailwind CSS · PostgreSQL 16 · Redis.
 > Voir `docs/architecture.md` pour l'analyse et les décisions techniques.
@@ -58,7 +65,6 @@ wsl                      # entrer dans la distribution Linux (Ubuntu)
 cd ~
 git clone https://github.com/hyde-binaryscribe/vulcain.git
 cd vulcain
-git checkout claude/adapte-saas-model-yi376o
 docker compose up --build
 ```
 
@@ -125,9 +131,6 @@ avec sa couleur d'accent) :
 > **Mot de passe oublié** en local : l'e-mail part vers les logs (`MAIL_MAILER=log`). Récupère
 > le lien de réinitialisation avec `docker compose logs app | grep reset-password`.
 
-> Les rôles (Administrateur / Responsable pharmacie / Vérificateur) et l'espace exploitant
-> arrivent en Phase 1.3.
-
 ---
 
 ### Rechargement à chaud du front (optionnel)
@@ -168,6 +171,26 @@ vendor/bin/pint --test    # style de code (PSR-12)
 | `docs/PROGRESS.md`     | Suivi vivant du développement |
 | `docs/security.md`     | Mesures de sécurité (créé au fil du développement) |
 | `docs/database.md`     | Modèle de données (créé au fil du développement) |
+| `docs/DEPLOIEMENT-PLESK.md` | Déploiement en production sur Plesk |
+| `docs/LIEN-ITINERIS.md` | Lien avec Itineris (éteint par défaut) |
+| `docs/LIEN-INTRA-CHATEL.md` | Lien avec intra-Chatel (éteint par défaut) |
+| `docs/TELEMATIQUE-TRACCAR.md` | Télématique Traccar (éteinte par défaut) |
+
+---
+
+## Intégrations externes
+
+Les liens avec d'autres logiciels sont des interrupteurs de plateforme, tous à `false`
+par défaut (`config/integrations.php`) :
+
+| Variable `.env` | Ce qu'elle allume |
+|---|---|
+| `VULKAIN_ITINERIS` | API v1 en lecture pour Itineris, jetons API dans les Réglages |
+| `VULKAIN_INTRA_CHATEL` | Prises/fins de service et référentiels par API, notifications sortantes signées |
+| `VULKAIN_TELEMATICS` | Réception des positions Traccar, carte « Suivi flotte », onglet Télématique |
+
+Éteintes, leurs routes répondent 404 et leurs écrans sont masqués. Après un changement
+du `.env` en production : `php artisan config:clear`.
 
 ---
 

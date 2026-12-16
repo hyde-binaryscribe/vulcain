@@ -5,7 +5,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import Icon from '@/Components/Icon.vue';
 
 // Lien Itineris (transport sanitaire) : un champ chiffré peut être transmis comme niveau d'oxygène.
-const itineris = computed(() => usePage().props.tenant?.profile?.sector === 'ambulance_privee');
+const itineris = computed(() => usePage().props.integrations?.itineris && usePage().props.tenant?.profile?.sector === 'ambulance_privee');
 
 const props = defineProps({
     types: { type: Array, default: () => [] },

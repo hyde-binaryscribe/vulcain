@@ -150,7 +150,8 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         Route::get('parc', [DashboardController::class, 'parc'])->name('fleet.dashboard');
 
         // Suivi flotte : carte des dernières positions télématiques.
-        Route::get('suivi-flotte', [FleetMapController::class, 'index'])->name('fleet.map');
+        Route::get('suivi-flotte', [FleetMapController::class, 'index'])
+            ->middleware('integration:telematics')->name('fleet.map');
 
         // Tableau de bord Oxygène (vue flotte).
         Route::get('oxygene/tableau-de-bord', [OxygenBottleController::class, 'dashboard'])->name('oxygen.dashboard');
@@ -292,16 +293,20 @@ Route::middleware(['auth', 'tenant'])->group(function () {
     Route::middleware('permission:settings.manage')->group(function () {
         Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
         Route::patch('settings', [SettingsController::class, 'update'])->name('settings.update');
-        // Lien Itineris : jetons d'accès à l'API v1.
-        Route::post('settings/api-tokens', [ApiTokenController::class, 'store'])->name('settings.api-tokens.store');
-        Route::delete('settings/api-tokens/{token}', [ApiTokenController::class, 'destroy'])->name('settings.api-tokens.destroy');
-        // Lien intra-Chatel : notifications sortantes signées (webhooks).
-        Route::post('settings/webhooks', [WebhookEndpointController::class, 'store'])->name('settings.webhooks.store');
-        Route::post('settings/webhooks/{endpoint}/test', [WebhookEndpointController::class, 'test'])->name('settings.webhooks.test');
-        Route::delete('settings/webhooks/{endpoint}', [WebhookEndpointController::class, 'destroy'])->name('settings.webhooks.destroy');
-        // Lien intra-Chatel : référentiels publiés (lecture seule) et association aux fiches Vulkain.
-        Route::get('settings/intra-chatel', [IntraChatelLinkController::class, 'index'])->name('settings.intra-chatel');
-        Route::patch('settings/intra-chatel/{record}', [IntraChatelLinkController::class, 'link'])->name('settings.intra-chatel.link');
+        // Jetons d'accès à l'API v1 (liens Itineris et intra-Chatel).
+        Route::middleware('integration:itineris,intra_chatel')->group(function () {
+            Route::post('settings/api-tokens', [ApiTokenController::class, 'store'])->name('settings.api-tokens.store');
+            Route::delete('settings/api-tokens/{token}', [ApiTokenController::class, 'destroy'])->name('settings.api-tokens.destroy');
+        });
+        Route::middleware('integration:intra_chatel')->group(function () {
+            // Lien intra-Chatel : notifications sortantes signées (webhooks).
+            Route::post('settings/webhooks', [WebhookEndpointController::class, 'store'])->name('settings.webhooks.store');
+            Route::post('settings/webhooks/{endpoint}/test', [WebhookEndpointController::class, 'test'])->name('settings.webhooks.test');
+            Route::delete('settings/webhooks/{endpoint}', [WebhookEndpointController::class, 'destroy'])->name('settings.webhooks.destroy');
+            // Lien intra-Chatel : référentiels publiés (lecture seule) et association aux fiches Vulkain.
+            Route::get('settings/intra-chatel', [IntraChatelLinkController::class, 'index'])->name('settings.intra-chatel');
+            Route::patch('settings/intra-chatel/{record}', [IntraChatelLinkController::class, 'link'])->name('settings.intra-chatel.link');
+        });
     });
 
     // Modèles de protocole.

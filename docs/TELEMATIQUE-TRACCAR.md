@@ -1,5 +1,8 @@
 # Télématique — mise en service (Traccar → Vulkain)
 
+> **Éteinte par défaut** et mise en attente le 16/12/2026 (en attendant un essai avec des boîtiers). Pour l'activer : `VULKAIN_TELEMATICS=true` dans le `.env`, puis `php artisan config:clear`. Éteinte, `/ingest/traccar` et « Suivi flotte » répondent 404 et l'onglet Télématique est masqué. Voir `config/integrations.php`.
+
+
 Architecture : le boîtier **FMC003** envoie ses trames (Codec 8E, TCP) à
 **Traccar** sur un **VPS** ; Traccar décode et **transfère** chaque position au
 webhook de Vulkain (`/ingest/traccar/{token}`). Vulkain ne reçoit que du HTTP —

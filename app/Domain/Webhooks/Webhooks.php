@@ -4,6 +4,7 @@ namespace App\Domain\Webhooks;
 
 use App\Models\WebhookDelivery;
 use App\Models\WebhookEndpoint;
+use App\Support\Integrations;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -29,7 +30,8 @@ class Webhooks
     public static function dispatch(string $event, array $data): void
     {
         $tenant = app(TenantContext::class);
-        if (! $tenant->check()) {
+        // Lien intra-Chatel éteint (config/integrations.php) : aucune notification sortante.
+        if (! Integrations::intraChatel() || ! $tenant->check()) {
             return;
         }
 

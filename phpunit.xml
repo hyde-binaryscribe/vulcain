@@ -32,5 +32,10 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <!-- Intégrations externes allumées en test pour couvrir leur code ;
+             IntegrationSwitchTest vérifie le comportement éteint. -->
+        <env name="VULKAIN_ITINERIS" value="true"/>
+        <env name="VULKAIN_INTRA_CHATEL" value="true"/>
+        <env name="VULKAIN_TELEMATICS" value="true"/>
     </php>
 </phpunit>

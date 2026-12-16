@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureAppHost;
 use App\Http\Middleware\EnsureCentral;
 use App\Http\Middleware\EnsureDeskHost;
+use App\Http\Middleware\EnsureIntegrationEnabled;
 use App\Http\Middleware\EnsureTenant;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ResolveTenant;
@@ -61,6 +62,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
+            // Intégrations externes éteintes par défaut (config/integrations.php) : 404.
+            'integration' => EnsureIntegrationEnabled::class,
         ]);
 
         // Redirection des invités : espace plateforme -> login plateforme ; sinon login tenant.

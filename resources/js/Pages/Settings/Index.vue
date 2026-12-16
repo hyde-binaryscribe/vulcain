@@ -265,10 +265,13 @@ function save() {
             </section>
 
             <section v-if="itineris" class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-                <h2 class="text-base font-semibold text-gray-900">Lien Itineris</h2>
-                <p class="mt-1 text-sm text-gray-500">
+                <h2 class="text-base font-semibold text-gray-900">{{ $page.props.integrations?.itineris ? 'Lien Itineris' : 'Accès API' }}</h2>
+                <p v-if="$page.props.integrations?.itineris" class="mt-1 text-sm text-gray-500">
                     Itineris (régulation) lit vos véhicules pour savoir qu'il parle des mêmes que Vulkain.
                     Créez un jeton, puis collez-le dans Itineris › Paramètres › Vulkain avec l'adresse ci-dessous.
+                </p>
+                <p v-else class="mt-1 text-sm text-gray-500">
+                    Jetons d'accès à l'API v1 de Vulkain, à coller dans l'application qui s'y connecte avec l'adresse ci-dessous.
                 </p>
                 <p class="mt-3 text-sm text-gray-700">Adresse de l'API : <code class="rounded bg-gray-100 px-1.5 py-0.5 font-mono text-xs">{{ itineris.api_url }}</code></p>
 

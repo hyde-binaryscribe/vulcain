@@ -24,15 +24,16 @@ Route::get('/cron/echeances', [CronController::class, 'echeances'])
 Route::get('/cron/echeances/{token}', [CronController::class, 'echeances'])
     ->middleware('throttle:12,1')->name('cron.echeances.token');
 Route::get('/cron/webhooks', [CronController::class, 'webhooks'])
-    ->middleware('throttle:12,1')->name('cron.webhooks');
+    ->middleware(['integration:intra_chatel', 'throttle:12,1'])->name('cron.webhooks');
 Route::get('/cron/webhooks/{token}', [CronController::class, 'webhooks'])
-    ->middleware('throttle:12,1')->name('cron.webhooks.token');
+    ->middleware(['integration:intra_chatel', 'throttle:12,1'])->name('cron.webhooks.token');
 
 // Ingestion télématique (positions transférées par Traccar), tous hôtes.
 // Jeton dans le chemin ou en query. Débit élevé (une position par véhicule
 // toutes les quelques secondes en flotte).
+// Éteinte par défaut (config/integrations.php, VULKAIN_TELEMATICS).
 Route::post('/ingest/traccar/{token?}', [TelematicsController::class, 'ingest'])
-    ->middleware('throttle:600,1')->name('ingest.traccar');
+    ->middleware(['integration:telematics', 'throttle:600,1'])->name('ingest.traccar');
 
 // ————————————————————————————————————————————————————————————————
 // ESPACE CLIENT — hôte applicatif (app.vulkain.eu) UNIQUEMENT.

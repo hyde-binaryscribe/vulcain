@@ -1,5 +1,8 @@
 # Lien Vulkain ↔ intra-Chatel
 
+> **Éteint par défaut** depuis le 16/12/2026 (Vulkain vendu en autonome). Pour l'activer : `VULKAIN_INTRA_CHATEL=true` dans le `.env`, puis `php artisan config:clear`. Éteint, l'API des services et des référentiels répond 404 et aucune notification sortante n'est envoyée. Voir `config/integrations.php`.
+
+
 intra-Chatel (application interne, `https://intra-Chatel.fr`) a ses propres formulaires de **prise de poste** et de **fin de service**. Le lien les partage avec Vulkain, en test :
 
 - **Entrant** (intra-Chatel → Vulkain) : chaque formulaire validé est envoyé à l'API v1 et devient une session de service Vulkain, comme une prise de service faite sur le terrain.

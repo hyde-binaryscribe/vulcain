@@ -28,6 +28,7 @@ use App\Models\VehiclePosition;
 use App\Models\VehicleModel;
 use App\Models\VehicleMotorization;
 use App\Models\VehicleType;
+use App\Support\Integrations;
 use App\Support\Sites\SiteScope;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
@@ -320,7 +321,7 @@ class VehicleController extends Controller
      */
     private function telematics(Vehicle $vehicle): ?array
     {
-        if ($vehicle->telematics_imei === null) {
+        if (! Integrations::telematics() || $vehicle->telematics_imei === null) {
             return null;
         }
 

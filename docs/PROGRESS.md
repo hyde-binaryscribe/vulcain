@@ -2,12 +2,74 @@
 
 Suivi vivant du développement (exigé par le cahier des charges, §35).
 
-## Étape en cours
-- **Phases 0, 1, 2 (+ enrichissement), 3.1, 3.2** : terminées.
-- **Renommage « Inventaire » → « Protocole »** (voir ci-dessous) : terminé.
-- Prochaine : **Lot B — modèle d'emplacements (mobile/fixe, dépôts, matériel-conteneur,
-  affichage parent), cible d'un protocole, distinction matériel/consommable en exécution**,
-  puis **Phase 3.3 — Autosave avancé + validation + verrouillage**.
+## Étape en cours (mise à jour du 16/12/2026)
+
+**Cap : Vulkain vendu comme application autonome.** Les liens avec d'autres logiciels
+restent dans le code mais sont éteints par défaut (voir « Intégrations désactivables »
+ci-dessous). Feuille de route décidée par le porteur, dans cet ordre :
+
+1. **Nettoyage** (en cours) : intégrations isolées, documentation remise à jour.
+2. **Vitrine et cadre légal** : page d'accueil avec tarifs, CGV/CGU, confidentialité,
+   mentions légales.
+3. **Parcours de démarrage** : base prête à l'emploi selon le secteur à l'inscription
+   (types de véhicules, modèles de protocole).
+4. Puis **paiement Stripe** (abonnements, passage essai → actif / impayé, factures).
+
+Mis en attente : lien Itineris (étape 2), télématique Traccar (en attente d'un essai
+avec des boîtiers).
+
+Rappel : tout le Lot B (B1 à B4) et la Phase 3.3 sont terminés (sections plus bas) ;
+cet en-tête ne l'indiquait plus depuis juillet.
+
+## Intégrations désactivables (terminée — 16/12/2026)
+- `config/integrations.php` + `App\Support\Integrations` : trois interrupteurs de
+  plateforme, **éteints par défaut** — `VULKAIN_ITINERIS`, `VULKAIN_INTRA_CHATEL`,
+  `VULKAIN_TELEMATICS` (après changement du `.env` : `php artisan config:clear`).
+- Middleware `integration:<nom>[,<nom>…]` (404 si aucune des intégrations listées n'est
+  active) posé sur : API v1 (véhicules/contrôles : Itineris ou intra-Chatel ; services et
+  référentiels : intra-Chatel), jetons API et notifications sortantes dans les Réglages,
+  écran Référentiels intra-Chatel, cron `/cron/webhooks`, réception Traccar
+  `/ingest/traccar`, carte « Suivi flotte ».
+- Éteint, intra-Chatel n'émet plus aucune notification (`Webhooks::dispatch`) et
+  `vulcain:retry-webhooks` ne fait rien.
+- Front : état partagé `integrations` (Inertia). Masqués quand éteints : entrée de menu
+  « Suivi flotte », onglet Télématique de la fiche véhicule, champ IMEI, mentions
+  Itineris (formulaire véhicule, « Transmis à Itineris » des protocoles de service).
+- `phpunit.xml` allume les trois pour continuer à tester leur code ;
+  `IntegrationSwitchTest` vérifie le comportement éteint.
+
+## Septembre – octobre 2026 — travaux non consignés jusqu'ici (résumé d'après l'historique Git)
+- **Terrain (PWA)** : écran véhicule refondu (tuiles, sections en pages dédiées), mode
+  binôme (équipier partageant la session de service), « Mes événements », photos depuis la
+  galerie, instructions d'installation iOS.
+- **Prises et fins de service** : protocoles de service (portée en cascade, jauges en %),
+  suivi de service, relevés kilométriques datés (le compteur ne recule jamais, saut de plus
+  de 2 000 km à vérifier), plein de carburant.
+- **Contrôle carrosserie** (activable dans les Réglages, éteint par défaut) : schéma 2D
+  par modèle de véhicule, pointage des dégâts, contrôle obligatoire à la prise et à la fin
+  de service.
+- **Désinfection** : périodicité par protocole, affectée aux véhicules, modale guidée.
+- **Modèles de véhicules** : plan d'entretien par motorisation, génération rétroactive des
+  échéances ; délais d'alerte configurables ; cron par URL pour les hébergements sans PHP
+  CLI (voir `docs/DEPLOIEMENT-PLESK.md`).
+- **Sacs et emplacements scellés** (plomb numéroté), QR d'accès véhicule.
+- **Consommables** : sortie depuis l'inventaire, réarmement, alerte de manquement.
+- **Armement de référence par type de véhicule** et indicateur de conformité (fiche
+  véhicule + tableau de bord Parc), volumes O2 et monitorage selon l'arrêté du
+  20 avril 2026.
+- **Oxygène embarqué** : catalogue de bouteilles (B2/B5/B11/B15), dotation par véhicule
+  et de référence par type, niveaux relevés en service, tableau de bord flotte avec
+  actions directes.
+- **Matériel** : identifiants automatiques par type et par matériel, ajout de matériel
+  par emplacement depuis la fiche véhicule, mode de suivi modifiable.
+- **Tableaux de bord** : Parc véhicules, Pharmacie, Événements, RH / Congés ; congés avec
+  calendrier de charge et limite d'absents simultanés.
+- **Administration** : panel dédié, menu latéral réorganisé, réinitialisation de mot de
+  passe et suppression (archivage) d'agent par l'admin, invitations par lien copiable,
+  e-mails à la marque Vulkain.
+- **Liens externes** (désormais désactivables, voir plus haut) : lien Itineris étape 1
+  (`docs/LIEN-ITINERIS.md`), lien intra-Chatel (`docs/LIEN-INTRA-CHATEL.md`), télématique
+  Traccar (`docs/TELEMATIQUE-TRACCAR.md`).
 
 ## Phase 5 — Notifications in-app (terminée)
 - Table `notifications` (base de données, additive). Cloche + compteur de non-lus dans

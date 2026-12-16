@@ -17,6 +17,8 @@ const props = defineProps({
     vehicleModels: { type: Array, default: () => [] },
 });
 
+// Intégrations externes actives (config/integrations.php) : champs liés masqués sinon.
+const integrations = computed(() => usePage().props.integrations || {});
 const siteWord = computed(() => usePage().props.tenant?.profile?.site_label || 'Site');
 // Types proposés : le catalogue + la valeur courante si elle n'y figure plus
 // (on ne perd pas un type hérité lors d'une modification).
@@ -238,10 +240,10 @@ function saveAssign() {
                     <div>
                         <InputLabel value="Numéro de série (VIN)" />
                         <TextInput v-model="form.vin" maxlength="17" class="font-mono uppercase" placeholder="VF1MA000000000000" />
-                        <p class="mt-1 text-xs text-gray-400">Optionnel — 17 caractères, sert au rapprochement avec Itineris.</p>
+                        <p class="mt-1 text-xs text-gray-400">Optionnel — 17 caractères<span v-if="integrations.itineris">, sert au rapprochement avec Itineris</span>.</p>
                         <InputError :message="form.errors.vin" />
                     </div>
-                    <div>
+                    <div v-if="integrations.telematics">
                         <InputLabel value="IMEI boîtier télématique" />
                         <TextInput v-model="form.telematics_imei" placeholder="862272081619456" />
                         <p class="mt-1 text-xs text-gray-400">Optionnel — pour le suivi géoloc / OBD (FMC003).</p>

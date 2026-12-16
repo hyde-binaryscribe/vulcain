@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Site;
+use App\Support\Integrations;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -96,6 +97,8 @@ class HandleInertiaRequests extends Middleware
                     'is_group_manager' => Auth::guard('platform')->user()->isGroupManager(),
                 ] : null,
             ],
+            // Intégrations externes actives sur la plateforme (config/integrations.php).
+            'integrations' => Integrations::toArray(),
             // Contexte multi-sites : options accessibles + site actif (switcher).
             'siteContext' => $this->siteContext($request, $user),
             // Notifications in-app de l'utilisateur métier.

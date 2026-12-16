@@ -1,5 +1,8 @@
 # Lien Vulkain ↔ Itineris
 
+> **Éteint par défaut** depuis le 16/12/2026 (Vulkain vendu en autonome). Pour l'activer : `VULKAIN_ITINERIS=true` dans le `.env`, puis `php artisan config:clear`. Voir `config/integrations.php`.
+
+
 Itineris (régulation de transport sanitaire) et Vulkain restent deux applications séparées. Le contrat complet (décisions du porteur, répartition des champs, demandes d'indisponibilité) est tenu côté Itineris : `docs/lien-vulkain.md` du dépôt `itineris`. Ce document décrit ce que Vulkain expose.
 
 ## Décisions qui touchent Vulkain

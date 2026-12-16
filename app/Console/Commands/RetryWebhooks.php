@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Domain\Webhooks\Webhooks;
+use App\Support\Integrations;
 use Illuminate\Console\Command;
 
 /**
@@ -18,6 +19,12 @@ class RetryWebhooks extends Command
 
     public function handle(): int
     {
+        if (! Integrations::intraChatel()) {
+            $this->info('Lien intra-Chatel désactivé : rien à faire.');
+
+            return self::SUCCESS;
+        }
+
         $this->info(Webhooks::retryDue().' notification(s) retentée(s).');
 
         return self::SUCCESS;
